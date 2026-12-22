@@ -46,7 +46,7 @@ export async function runBatchAndContinue(sourceId: string, requestOrigin: strin
   // Continue unless another worker holds the lock (it will schedule the next batch itself).
   const active = source.status === "PROCESSING" || source.status === "PENDING";
   const pauseMs = source.pausedUntil ? Math.max(0, source.pausedUntil.getTime() - Date.now()) : 0;
-  // Long pauses (daily quota) are picked up by the cron / dashboard instead of a 24h self-ping chain.
+  // Long pauses (daily quota) are picked up by the dashboard instead of a 24h self-ping chain.
   if (active && result.reason !== "locked" && pauseMs < 5 * 60_000) {
     const delayMs = pauseMs + 500;
     const origin = requestOrigin ?? appUrl();

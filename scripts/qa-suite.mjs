@@ -28,7 +28,8 @@ async function ask(message, opts = {}) {
 
 function check(name, ok, detail) {
   results.push({ name, ok, detail });
-  ok ? pass++ : fail++;
+  if (ok) pass++;
+  else fail++;
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `\n      ${String(detail).replace(/\n/g, " ").slice(0, 260)}` : ""}`);
 }
 

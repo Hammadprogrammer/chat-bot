@@ -97,7 +97,7 @@ export default async function ChatbotOverviewPage({ params }: PageProps<"/dashbo
       <div className="grid gap-4 lg:grid-cols-2">
         <Card
           title="Storage & retention"
-          description={chatbot.retentionDays ? `Conversations are kept for ${chatbot.retentionDays} days, then deleted automatically. Stats and leads are never deleted.` : "Conversations are kept forever (change in Settings)."}
+          description={chatbot.retentionDays ? `Conversations are kept for ${chatbot.retentionDays} days; older ones are removed when you run cleanup. Stats and leads are never deleted.` : "Conversations are kept forever (change in Settings)."}
           action={<CleanupButton chatbotId={chatbot.id} retentionDays={chatbot.retentionDays} />}
         >
           <dl className="grid grid-cols-3 gap-3 text-sm">
@@ -105,7 +105,7 @@ export default async function ChatbotOverviewPage({ params }: PageProps<"/dashbo
             <div><dt className="text-zinc-500">Messages</dt><dd className="text-xl font-semibold">{storage.messages.toLocaleString()}</dd></div>
             <div><dt className="text-zinc-500">Approx. size</dt><dd className="text-xl font-semibold">{storage.approxMb < 0.01 ? "<0.01" : storage.approxMb} MB</dd></div>
           </dl>
-          <p className="mt-3 text-xs text-zinc-500">Last cleanup: {chatbot.lastCleanupAt ? chatbot.lastCleanupAt.toLocaleString() : "not yet run"} · nightly at 02:00 UTC</p>
+          <p className="mt-3 text-xs text-zinc-500">Last cleanup: {chatbot.lastCleanupAt ? chatbot.lastCleanupAt.toLocaleString() : "not yet run"}</p>
         </Card>
         <Card title="Unanswered questions (7 days)" description="What visitors asked that the bot could not answer — add these to Knowledge or FAQs.">
           {unanswered.length === 0 ? (

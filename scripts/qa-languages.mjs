@@ -17,7 +17,8 @@ async function ask(message, conversationId = null) {
   return { status: res.status, ms: Date.now() - t, ...(await res.json()) };
 }
 function check(name, ok, detail) {
-  ok ? pass++ : fail++;
+  if (ok) pass++;
+  else fail++;
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}\n      ${String(detail).replace(/\n/g, " ").slice(0, 300)}`);
 }
 const SUBJECTS = ["biology", "business", "chemistry", "computer", "economics", "finance", "history", "law", "math", "nursing", "philosophy", "physics", "psychology", "sociology", "statistics"];

@@ -16,7 +16,7 @@ Create AI chatbots trained on your own content and embed them on any website wit
 - **Security:** authorized-domain allow-list with wildcards, CORS, zod validation on every input, per-IP and per-visitor rate limits, per-chatbot monthly quotas, login throttling, tenant checks on every query, file type/size limits, private-network URL blocking.
 - **Analytics:** daily usage (messages, unanswered, conversations, tokens, handoffs), 30-day chart, conversation transcripts with latency/tokens/sources, unanswered filter, top unanswered questions.
 - **Multilingual:** visitors can write in any language/script (English, Roman Urdu, Urdu, Hindi, Arabic, Spanish…); questions are translated for retrieval and answered in the visitor's language.
-- **Data retention:** conversations are deleted after N days (default 7, per chatbot; 0 = forever) by a nightly cron (`/api/cron/cleanup`). Usage stats, handoff leads (and their conversations) and the unanswered-questions log are kept, so the database stays small forever.
+- **Data retention:** each chatbot has a retention period (default 7 days; 0 = forever). Older conversations are deleted when you press the cleanup button on the Overview tab; nothing runs on a schedule. Usage stats, handoff leads (and their conversations) and the unanswered-questions log are kept.
 
 ## Local development
 
@@ -62,7 +62,6 @@ npm run smoke -- http://localhost:3000   # end-to-end API/auth/isolation checks 
 | `APP_URL` | no | Public URL used in embed snippets. Auto-detected on Vercel. |
 | `ALLOW_SIGNUP` | no | `"true"` to enable `/register`. Default `"false"`. |
 | `GITHUB_TOKEN` | no | Higher GitHub API limits / private repos for GitHub import. |
-| `CRON_SECRET` | yes (prod) | Bearer secret for `/api/cron/cleanup` (nightly retention) and `/api/cron/ingest`. Vercel Cron sends it automatically when set in the project env. |
 
 ## Deploy to Vercel
 

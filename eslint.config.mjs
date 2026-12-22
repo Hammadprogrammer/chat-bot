@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Browser-only ES5 embed script, not part of the Next.js bundle.
     "public/widget.js",
+    // Local editor-tool files, not part of this project.
+    ".github/modernize/**",
   ]),
 ]);
 

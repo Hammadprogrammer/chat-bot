@@ -164,7 +164,6 @@ export async function embedTexts(texts: string[]) {
     const batch = texts.slice(i, i + EMBED_BATCH).map((t) => t.slice(0, 8000));
     // Try each configured key; a key that is out of quota is put on cooldown and the next one is used.
     let res: OpenAI.Embeddings.CreateEmbeddingResponse | null = null;
-    let lastErr: unknown;
     for (const { client, key } of embeddingsProviders()) {
       try {
         res = await withRetry(
@@ -174,7 +173,6 @@ export async function embedTexts(texts: string[]) {
         );
         break;
       } catch (err) {
-        lastErr = err;
         if (err instanceof AIConfigError) throw err;
         // Quota → long cooldown; any other key-specific error (403 "API not enabled yet", 401…) → short
         // cooldown so the next key is tried and this one is re-checked in a minute.

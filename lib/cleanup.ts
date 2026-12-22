@@ -41,20 +41,6 @@ export async function cleanupChatbot(chatbotId: string, now = new Date()): Promi
   return result;
 }
 
-/** Run cleanup for every chatbot (daily cron). */
-export async function cleanupAll() {
-  const bots = await prisma.chatbot.findMany({ select: { id: true } });
-  const results: CleanupResult[] = [];
-  for (const b of bots) {
-    try {
-      results.push(await cleanupChatbot(b.id));
-    } catch (e) {
-      console.error("[cleanup] failed for chatbot", b.id, e);
-    }
-  }
-  return results;
-}
-
 /** Approximate storage used by a chatbot's conversations, for the dashboard. */
 export async function storageSummary(chatbotId: string) {
   const [conversations, messages, bytes] = await Promise.all([

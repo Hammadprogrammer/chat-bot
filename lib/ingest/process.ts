@@ -338,7 +338,7 @@ export function describeProgress(source: Pick<KnowledgeSource, "type" | "status"
     const sec = Math.max(1, Math.round((source.pausedUntil.getTime() - Date.now()) / 1000));
     const human = sec >= 3600 ? `${Math.floor(sec / 3600)}h ${Math.round((sec % 3600) / 60)}m` : sec >= 60 ? `${Math.round(sec / 60)}m` : `${sec}s`;
     return sec >= 1800
-      ? `Paused — the embeddings provider's daily free quota is used up · resumes automatically in ${human} (or switch provider in .env and press Re-index)`
+      ? `Paused — the embeddings provider's daily free quota is used up · open this page after ${human} to resume (or switch provider in .env and press Re-index)`
       : `Paused by provider rate limit · resumes in ${human}`;
   }
   if (source.type === "URL") {

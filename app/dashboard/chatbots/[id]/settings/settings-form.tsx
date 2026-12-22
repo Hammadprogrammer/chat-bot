@@ -191,7 +191,7 @@ export function SettingsForm({ chatbot: bot, defaultModel }: Props) {
             </Select>
           </Field>
           <div className="md:col-span-2 text-sm text-zinc-500">
-            A cleanup job runs every night at 02:00 UTC and deletes conversations whose last message is older than this. You can also run it manually from the Overview tab.
+            Run cleanup from the Overview tab to delete conversations whose last message is older than this.
             {bot.lastCleanupAt && <span className="block">Last cleanup: {new Date(bot.lastCleanupAt).toLocaleString()}</span>}
           </div>
         </div>

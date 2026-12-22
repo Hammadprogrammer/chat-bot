@@ -25,7 +25,6 @@ const schema = z.object({
   ALLOW_SIGNUP: z.enum(["true", "false"]).default("false"),
   APP_URL: z.string().optional(),
   GITHUB_TOKEN: z.string().optional(),
-  CRON_SECRET: z.string().optional(),
 });
 
 let cached: z.infer<typeof schema> | null = null;
