@@ -2,7 +2,7 @@ import { extractContacts, extractLinks, extractNavigationGroups, extractTitle, h
 import { fetchPublic } from "./fetch";
 
 export const MAX_CRAWL_PAGES = 150;
-export const DEFAULT_CRAWL_PAGES = 50;
+export const DEFAULT_CRAWL_PAGES = MAX_CRAWL_PAGES;
 
 export type CrawlPayload = {
   mode: "single" | "crawl";
@@ -24,18 +24,50 @@ export function newCrawlPayload(startUrl: string, mode: "single" | "crawl", maxP
   return { mode, queue: [normalizeUrl(startUrl)], visited: [], maxPages: Math.min(maxPages, MAX_CRAWL_PAGES), failed: [] };
 }
 
-/** Try to seed the crawl queue from sitemap.xml so the crawl covers the whole site. */
+const bareHost = (host: string) => host.replace(/^www\./i, "");
+
+/** The same page under "www." and non-www gets one address: the start URL's origin. */
+export function onSiteOrigin(url: string, startUrl: string) {
+  const u = new URL(url);
+  const start = new URL(startUrl);
+  return bareHost(u.host) === bareHost(start.host) ? normalizeUrl(start.origin + u.pathname + u.search) : url;
+}
+
+/**
+ * Sitemap entries belonging to the crawled site. "www." and non-www count as the same site,
+ * and entries are rewritten to the start URL's origin so pages are not indexed twice.
+ */
+export function sitemapPageUrls(locs: string[], startUrl: string) {
+  const start = new URL(startUrl);
+  return locs.flatMap((loc) => {
+    try {
+      const u = new URL(loc.replace(/&amp;/g, "&"));
+      if (bareHost(u.host) !== bareHost(start.host)) return [];
+      if (/\.(png|jpe?g|gif|svg|webp|zip|gz|mp[34]|webm)$/i.test(u.pathname)) return [];
+      return [normalizeUrl(start.origin + u.pathname + u.search)];
+    } catch {
+      return [];
+    }
+  });
+}
+
+/** Seed the crawl queue from sitemap.xml (following sitemap indexes) so the whole site is covered. */
 export async function discoverSitemapUrls(startUrl: string, limit: number) {
-  try {
-    const origin = new URL(startUrl).origin;
-    const { buffer } = await fetchPublic(`${origin}/sitemap.xml`, { timeoutMs: 8000, accept: "application/xml,text/xml" });
-    const xml = buffer.toString("utf8");
-    const urls = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1]);
-    const sameOrigin = urls.filter((u) => u.startsWith(origin) && !u.endsWith(".xml"));
-    return sameOrigin.slice(0, limit).map(normalizeUrl);
-  } catch {
-    return [];
+  const queue = [`${new URL(startUrl).origin}/sitemap.xml`];
+  const pages = new Set<string>();
+  for (let i = 0; i < queue.length && i < 10 && pages.size < limit; i++) {
+    try {
+      const { buffer } = await fetchPublic(queue[i], { timeoutMs: 8000, accept: "application/xml,text/xml" });
+      const locs = [...buffer.toString("utf8").matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1]);
+      for (const url of sitemapPageUrls(locs, startUrl)) {
+        if (/\.xml$/i.test(new URL(url).pathname)) queue.push(url);
+        else pages.add(url);
+      }
+    } catch {
+      /* missing or unreadable sitemap: link discovery still covers the site */
+    }
   }
+  return [...pages].slice(0, limit);
 }
 
 export async function fetchPage(url: string) {

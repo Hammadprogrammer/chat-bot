@@ -20,7 +20,7 @@ async function overviewChunks(chatbotId: string) {
     SELECT c."id", c."content", c."title", c."url", c."sourceId", 1.0::float AS "similarity"
     FROM "Chunk" c JOIN "KnowledgeSource" s ON s."id" = c."sourceId"
     WHERE c."chatbotId" = ${chatbotId} AND s."status" <> 'FAILED' AND c."title" LIKE 'Website overview%'
-    ORDER BY c."createdAt" DESC LIMIT 2
+    ORDER BY c."createdAt" DESC LIMIT 4
   `).catch(() => [] as RetrievedChunk[]);
 }
 

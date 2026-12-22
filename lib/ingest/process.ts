@@ -4,7 +4,7 @@ import { AIConfigError, AIRateLimitError, embedTexts } from "@/lib/ai";
 import { prisma } from "@/lib/prisma";
 import { insertChunks, recordUsage } from "@/lib/rag";
 import { chunkText, estimateTokens, extractAvailability, htmlToText } from "@/lib/text";
-import { discoverSitemapUrls, fetchPage, type CrawlPayload } from "./crawl";
+import { discoverSitemapUrls, fetchPage, onSiteOrigin, type CrawlPayload } from "./crawl";
 import { fetchGitHubFile, type GitHubPayload } from "./github";
 
 export type FaqItem = { question: string; answer: string };
@@ -184,7 +184,8 @@ async function processCrawl(source: KnowledgeSource, deadline: number) {
     }
     if (payload.mode === "crawl") {
       const known = new Set([...payload.visited, ...payload.queue]);
-      const fresh = page.links.filter((l) => !known.has(l));
+      const links = page.links.map((l) => onSiteOrigin(l, source.url ?? url));
+      const fresh = [...new Set(links)].filter((l) => !known.has(l));
       payload.queue.push(...fresh.slice(0, Math.max(0, payload.maxPages * 3 - payload.queue.length)));
     }
     if (current.charCount + page.text.length > MAX_CHARS_PER_SOURCE) {

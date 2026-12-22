@@ -3,12 +3,15 @@ import { PrismaClient } from "@prisma/client";
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const prisma = new PrismaClient();
-const bot = await prisma.chatbot.findFirst({ orderBy: { createdAt: "desc" } });
+const bot = await prisma.chatbot.findFirst({ where: process.env.BOT ? { name: process.env.BOT } : undefined, orderBy: { createdAt: "desc" } });
+// QA_DELAY_MS spaces out calls so free-tier provider limits do not skew results.
+const delay = Number(process.env.QA_DELAY_MS ?? 0);
 const origin = bot.allowedDomains[0] ? `https://${bot.allowedDomains[0]}` : "https://example.com";
 const visitorId = "v_lang_" + Math.random().toString(36).slice(2, 8);
 let pass = 0, fail = 0;
 
 async function ask(message, conversationId = null) {
+  await new Promise((r) => setTimeout(r, delay));
   const t = Date.now();
   const res = await fetch(`${base}/api/chat`, { method: "POST", headers: { "content-type": "application/json", origin }, body: JSON.stringify({ key: bot.publicKey, message, visitorId, conversationId, pageUrl: origin }) });
   return { status: res.status, ms: Date.now() - t, ...(await res.json()) };

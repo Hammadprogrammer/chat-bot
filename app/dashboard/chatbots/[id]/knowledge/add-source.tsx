@@ -74,7 +74,7 @@ function UrlForm({ chatbotId }: { chatbotId: string }) {
           </Select>
         </Field>
         <Field label="Max pages" htmlFor="maxPages">
-          <Input id="maxPages" name="maxPages" type="number" min={1} max={150} defaultValue={50} disabled={mode === "single"} />
+          <Input id="maxPages" name="maxPages" type="number" min={1} max={150} defaultValue={150} disabled={mode === "single"} />
         </Field>
       </div>
       <p className="text-xs text-zinc-500">

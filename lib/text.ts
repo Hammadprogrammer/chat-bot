@@ -149,6 +149,8 @@ export function extractLinks(html: string, baseUrl: string) {
   const out = new Set<string>();
   for (const m of html.matchAll(/<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
     if (m[1].startsWith("#")) continue;
+    // Phone numbers / emails written without tel: or mailto: would resolve to junk pages.
+    if (/^\s*(\+[\d\s().-]{7,}|\d{3}[\s.-]\d{3}[\s.-]\d{4}|[^/?#:]+@[\w-]+\.[a-z]{2,})\s*$/i.test(m[1])) continue;
     try {
       const u = new URL(decodeEntities(m[1]), base);
       if (u.origin !== base.origin) continue;

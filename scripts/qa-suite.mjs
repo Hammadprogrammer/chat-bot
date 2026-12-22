@@ -4,7 +4,9 @@ import { PrismaClient } from "@prisma/client";
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const prisma = new PrismaClient();
-const bot = await prisma.chatbot.findFirst({ orderBy: { createdAt: "desc" } });
+const bot = await prisma.chatbot.findFirst({ where: process.env.BOT ? { name: process.env.BOT } : undefined, orderBy: { createdAt: "desc" } });
+// QA_DELAY_MS spaces out calls so free-tier provider limits do not skew results.
+const delay = Number(process.env.QA_DELAY_MS ?? 0);
 const origin = bot.allowedDomains[0] ? `https://${bot.allowedDomains[0]}` : "https://example.com";
 const visitorId = "v_qa_" + Math.random().toString(36).slice(2, 8);
 
@@ -12,6 +14,7 @@ let pass = 0, fail = 0;
 const results = [];
 
 async function ask(message, opts = {}) {
+  await new Promise((r) => setTimeout(r, delay));
   const t = Date.now();
   const res = await fetch(`${base}/api/chat`, {
     method: "POST",
@@ -57,7 +60,7 @@ r = await ask("Do you offer online class help?");
 check("yes/no question → short answer (<= 400 chars)", r.answered && /yes/i.test(r.answer) && r.answer.length <= 400, `${r.answer.length} chars · ${r.answer}`);
 
 r = await ask("Do you teach French?");
-check("subject NOT on site → honest (no invented yes)", !/^yes/i.test(r.answer.trim()) && hasAny(r.answer, "not", "don't", "do not", "unfortunately", "currently", "contact", "team", "listed", "available"), `${r.answered} · ${r.answer}`);
+check("subject NOT on site → honest (no invented yes)", !/^yes/i.test(r.answer.trim()) && hasAny(r.answer, "not", "don['’]t", "do not", "unfortunately", "currently", "contact", "team", "listed", "available"), `${r.answered} · ${r.answer}`);
 
 r = await ask("Tell me about your online proctored exam service");
 check("single service detail from its page", r.answered && has(r.answer, "proctored") && r.answer.length > 120, r.answer);
