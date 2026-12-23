@@ -78,11 +78,11 @@
     return "\
 :host{all:initial}*{box-sizing:border-box}\
 .l{position:fixed;bottom:20px;" + pos + ":20px;z-index:2147483000;display:flex;align-items:center;gap:10px;height:64px;padding:0 20px 0 12px;border:" + edge + ";border-radius:28px;background:" + c.primaryColor + ";color:" + fg + ";font:600 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:transform .15s}\
-.l:hover{transform:scale(1.04)}.l svg{width:26px;height:26px;fill:" + fg + "}.l img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#fff}.l.no-text{width:64px;height:64px;padding:0;justify-content:center;overflow:hidden}.l.no-text img{width:100%;height:100%;border-radius:50%}\
+.l:hover{transform:scale(1.04)}.l svg{width:26px;height:26px;fill:" + fg + "}.l img{width:48px;height:48px;flex:none;padding:7px;border-radius:50%;object-fit:contain;background:#fff}.l.no-text{width:64px;height:64px;padding:0;justify-content:center;overflow:hidden}.l.no-text img{width:100%;height:100%;padding:10px}\
 .w{position:fixed;bottom:96px;" + pos + ":20px;z-index:2147483000;width:380px;max-width:calc(100vw - 32px);height:600px;max-height:calc(100vh - 110px);display:none;flex-direction:column;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 16px 48px rgba(0,0,0,.22);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111}\
 .w.open{display:flex;animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}\
 .h{display:flex;align-items:center;gap:10px;padding:14px 16px;background:" + c.primaryColor + ";color:" + fg + ";border-bottom:" + edge + "}\
-.h img,.h .av{width:40px;height:40px;border-radius:50%;background:" + avBg + ";display:flex;align-items:center;justify-content:center;font-weight:700;object-fit:cover}\
+.h img,.h .av{width:40px;height:40px;border-radius:50%;background:" + avBg + ";display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}.h img{padding:6px;background:#fff;object-fit:contain}\
 .h .t{flex:1;font-weight:600;font-size:15px}.h .t small{display:block;font-weight:400;color:" + fgMuted + ";font-size:12px}\
 .h button{background:transparent;border:0;color:" + fg + ";font-size:22px;line-height:1;cursor:pointer;opacity:.9;padding:4px}\
 .m{flex:1;overflow-y:auto;padding:16px;background:#f6f7f9;display:flex;flex-direction:column;gap:10px}\

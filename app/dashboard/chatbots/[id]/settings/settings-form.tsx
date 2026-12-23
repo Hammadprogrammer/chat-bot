@@ -34,7 +34,7 @@ function AvatarPreview({ initial, color }: { initial: string; color: string }) {
     <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-bold text-white" style={{ background: color }} title="Preview">
       {url && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt="" className="h-full w-full object-cover" onError={() => setBroken(true)} />
+        <img src={url} alt="" className="h-full w-full bg-white object-contain p-2" onError={() => setBroken(true)} />
       ) : (
         "AI"
       )}
